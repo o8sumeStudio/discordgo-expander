@@ -105,6 +105,10 @@ func TestExpand(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	if expanded.Guild.ID != expectedGuildID {
+		t.Fatalf("expected: %s, got: %s", expectedGuildID, expanded.Guild.ID)
+	}
+
 	if expanded.GuildID != expectedGuildID {
 		t.Fatalf("expected: %s, got: %s", expectedGuildID, expanded.GuildID)
 	}

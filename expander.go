@@ -16,8 +16,9 @@ type MessageURL struct {
 	MessageID string
 }
 
-// ExpandedMessage は展開したMessageを保持
+// ExpandedMessage はDiscord Message URLの展開結果を保持
 type ExpandedMessage struct {
+	Guild       *discordgo.Guild
 	GuildID     string
 	ChannelID   string
 	MessageID   string
@@ -50,20 +51,26 @@ func Expand(session *discordgo.Session, url string) (*ExpandedMessage, error) {
 // ExpandFromParsed はParse済みMessageURLからMessageを展開して返す
 func ExpandFromParsed(session *discordgo.Session, parsedURL MessageURL) (*ExpandedMessage, error) {
 
-	messageObject, err := FetchMessageFromParsed(session, parsedURL)
+	message, err := FetchMessageFromParsed(session, parsedURL)
+	if err != nil {
+		return nil, err
+	}
+
+	guild, err := getGuild(session, parsedURL.GuildID)
 	if err != nil {
 		return nil, err
 	}
 
 	expandedMessage := &ExpandedMessage{
+		Guild:       guild,
 		GuildID:     parsedURL.GuildID,
 		ChannelID:   parsedURL.ChannelID,
 		MessageID:   parsedURL.MessageID,
-		Content:     messageObject.Content,
-		Author:      messageObject.Author,
-		Timestamp:   messageObject.Timestamp,
-		Attachments: messageObject.Attachments,
-		Embeds:      messageObject.Embeds,
+		Content:     message.Content,
+		Author:      message.Author,
+		Timestamp:   message.Timestamp,
+		Attachments: message.Attachments,
+		Embeds:      message.Embeds,
 		JumpURL:     parsedURL.URL,
 	}
 
@@ -100,14 +107,6 @@ func ParseMessageURL(url string) (MessageURL, error) {
 	return messageURL, nil
 }
 
-// getChannelMessage はMessageURLから*discordgo.Messageを取得して返す
-func getChannelMessage(session *discordgo.Session, parsedURL MessageURL) (*discordgo.Message, error) {
-
-	message, err := session.ChannelMessage(parsedURL.ChannelID, parsedURL.MessageID)
-
-	return message, err
-}
-
 // FetchMessage はDiscord Message URLから*discordgo.Messageを取得して返す
 func FetchMessage(session *discordgo.Session, url string) (*discordgo.Message, error) {
 
@@ -125,6 +124,25 @@ func FetchMessage(session *discordgo.Session, url string) (*discordgo.Message, e
 func FetchMessageFromParsed(session *discordgo.Session, parsedURL MessageURL) (*discordgo.Message, error) {
 
 	message, err := getChannelMessage(session, parsedURL)
+
+	return message, err
+}
+
+// getGuild はGuildIDから*discordgo.Guildを取得して返す
+func getGuild(session *discordgo.Session, guildID string) (*discordgo.Guild, error) {
+
+	guild, err := session.Guild(guildID)
+	if err != nil {
+		return nil, err
+	}
+
+	return guild, nil
+}
+
+// getChannelMessage はMessageURLから*discordgo.Messageを取得して返す
+func getChannelMessage(session *discordgo.Session, parsedURL MessageURL) (*discordgo.Message, error) {
+
+	message, err := session.ChannelMessage(parsedURL.ChannelID, parsedURL.MessageID)
 
 	return message, err
 }
