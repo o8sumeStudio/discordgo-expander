@@ -3,6 +3,10 @@ Discord Message URL extraction, parsing, fetching, and expansion library for [di
 
 discordgo向けのDiscord Message URL抽出・解析・取得・展開ライブラリです。
 
+## Preview / プレビュー
+
+![discordgo-expander preview](./assets/preview.png)
+
 ## Features / 機能
 - URL extraction / URL抽出
 - URL parsing / URL解析
