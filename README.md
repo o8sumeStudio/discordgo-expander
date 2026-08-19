@@ -1,7 +1,7 @@
 # discordgo-expander
 Discord Message URL extraction, parsing, fetching, and expansion library for [discordgo](https://github.com/bwmarrin/discordgo).
 
-discordgo向けのDiscord Message URL抽出・解析・取得・展開ライブラリです。
+[discordgo](https://github.com/bwmarrin/discordgo)向けのDiscord Message URL抽出・解析・取得・展開ライブラリです。
 
 ## Preview / プレビュー
 
